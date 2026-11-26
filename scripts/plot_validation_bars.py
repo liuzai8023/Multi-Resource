@@ -3,9 +3,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 OUT=r'D:/BackLab/D/Lab/Cloud/修改稿/els-cas-templates/figs/validation_bars'
-labels=['512/5','1280/1','1536/1']
-pred_t=[23.12,12.09,11.46]; meas_t=[23.69,12.13,11.20]; acc_t=[97.6,99.7,97.7]
-pred_c=[33.90,34.36,37.81]; meas_c=[35.10,36.47,35.56]; acc_c=[96.6,94.2,93.7]
+labels=['512/5','512/1','1280/1']
+pred_t=[23.12,23.22,12.09]; meas_t=[23.69,23.26,12.13]; acc_t=[97.6,99.8,99.7]
+pred_c=[33.90,33.88,34.36]; meas_c=[35.10,35.31,36.47]; acc_c=[96.6,96.0,94.2]
 plt.rcParams.update({'font.family':'serif','font.serif':['Times New Roman','DejaVu Serif'],
                      'mathtext.fontset':'stix','ps.fonttype':42,'pdf.fonttype':42,'font.size':9})
 fig,axes=plt.subplots(1,2,figsize=(7.4,3.0))
