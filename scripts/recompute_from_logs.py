@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Verify reported results directly from the included raw logs.
+Verify the reported results directly from the included raw logs.
 
-No cloud account is required. This script recomputes, for each of the six
-solutions, the execution time and the cost from the per-task timing records
-stored in run_*/map_results.json and run_*/reduce_results.json, and compares
-them with the values predicted by the calibrated model.
+No cloud account is required. For each solution folder this script recomputes
+the execution time and the platform charge from the per-task timing records in
+run_*/map_results.json and run_*/reduce_results.json, then compares them with
+the model-solved values stored in summary.json.
 
-Cost model (Alibaba Cloud FC, CU billing, calibrated):
+Cost model (Alibaba Cloud Function Compute, CU billing, calibrated):
     CU price          : 0.00011 CNY per CU (verified against the console bill)
     vCPU conversion   : vCPU seconds        -> 1.00 CU per vCPU*s
     memory conversion : memory GB seconds   -> 0.15 CU per GB*s
     vCPU:memory ratio : 2:3  (0.667 vCPU per GB, derived from the console bill)
     invocation        : 75 CU per 10,000 calls (0.0075 CU per call)
 
-The billed cost of a run is therefore:
+    cost = (0.667 * GB_s + 0.15 * GB_s + 0.0075 * calls) * 0.00011  [CNY]
 
-    cost = (vCPU_s + 0.15 * GB_s + 0.0075 * calls) * 0.00011  [CNY]
-
-where vCPU_s = 0.667 * GB_s, and GB_s is the sum over all function instances
-of (memory_GB * billed duration seconds), i.e. the per-instance execution
-time recorded in the logs (the platform does not bill scheduling overhead).
+where GB_s is the sum over all function instances of
+(memory_GB * billed duration seconds), i.e. the per-instance execution time
+recorded in the logs (the platform does not bill scheduling overhead).
 """
 import json
 import os
@@ -31,16 +29,6 @@ CU_PRICE = 0.00011
 MEM_CU = 0.15
 VCPU_PER_GB = 0.667
 INV_CU = 75 / 10000.0
-
-# Calibrated model prediction for each solution: (map_mem_mb, pred_time_s, pred_cost_cny)
-SOLUTIONS = {
-    1: (512,  23.12, 0.03390),
-    2: (640,  19.69, 0.03461),
-    3: (768,  17.23, 0.03485),
-    4: (1024, 14.13, 0.03525),
-    5: (1280, 11.99, 0.03438),
-    6: (1536, 11.36, 0.03783),
-}
 
 
 def task_sum(path):
@@ -57,31 +45,39 @@ def task_sum(path):
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     sol_dir = os.path.join(os.path.dirname(base), 'solutions')
-    print(f"{'Sol':>3} {'mem':>6} {'time(mean)':>10} {'pred_t':>7} {'T err':>7} "
-          f"{'cost(mean)':>10} {'pred_c':>8} {'C err':>7}")
+    print(f"{'solution':<22} {'mem':>5} {'red':>4} "
+          f"{'time(mean)':>10} {'model_t':>8} {'acc':>6} "
+          f"{'cost(mean)':>10} {'model_c':>9} {'acc':>6}")
+    worst = 100.0
     for name in sorted(os.listdir(sol_dir)):
         if not name.startswith('solution_'):
             continue
-        sid = int(name.split('_')[1])
-        mem, pred_t, pred_c = SOLUTIONS[sid]
         d = os.path.join(sol_dir, name)
+        cfg = json.load(open(os.path.join(d, 'config.json'), encoding='utf-8'))
+        summ = json.load(open(os.path.join(d, 'summary.json'), encoding='utf-8'))
+        map_gb = cfg['mapper_memory_mb'] / 1024.0
+        red_gb = cfg['reducer_memory_mb'] / 1024.0
+
         times, costs = [], []
         for k in range(1, 4):
             run = os.path.join(d, f'run_{k}')
             mt, mcalls = task_sum(os.path.join(run, 'map_results.json'))
             rt, rcalls = task_sum(os.path.join(run, 'reduce_results.json'))
-            gbs = (mem / 1024.0) * mt + 0.5 * rt          # map mem + 512MB reducer
-            calls = mcalls + rcalls
-            cu = VCPU_PER_GB * gbs + MEM_CU * gbs + INV_CU * calls
+            gbs = map_gb * mt + red_gb * rt
+            cu = VCPU_PER_GB * gbs + MEM_CU * gbs + INV_CU * (mcalls + rcalls)
             costs.append(cu * CU_PRICE)
             timing = json.load(open(os.path.join(run, 'timing.json'), encoding='utf-8'))
             times.append(timing['map_wall'] + timing['reduce_wall'])
-        t_med = statistics.mean(times)
-        c_med = statistics.mean(costs)
-        terr = abs(pred_t - t_med) / t_med * 100
-        cerr = abs(pred_c - c_med) / c_med * 100
-        print(f'{sid:>3} {mem:>6} {t_med:>10.2f} {pred_t:>7.2f} {terr:>6.1f}% '
-              f'{c_med * 100:>9.2f}分 {pred_c * 100:>7.2f}分 {cerr:>6.1f}%')
+
+        t_mean = statistics.mean(times)
+        c_mean = statistics.mean(costs)
+        t_acc = (1 - abs(summ['model_time_s'] - t_mean) / t_mean) * 100
+        c_acc = (1 - abs(summ['model_cost_cny'] - c_mean) / c_mean) * 100
+        worst = min(worst, t_acc, c_acc)
+        print(f"{name:<22} {cfg['mapper_memory_mb']:>5} {cfg['num_reduce_tasks']:>4} "
+              f"{t_mean:>10.2f} {summ['model_time_s']:>8.2f} {t_acc:>5.1f}% "
+              f"{c_mean * 100:>8.2f}   {summ['model_cost_cny'] * 100:>7.2f} {c_acc:>5.1f}%")
+    print(f'\nlowest accuracy reproduced: {worst:.1f}%')
 
 
 if __name__ == '__main__':

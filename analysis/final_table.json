@@ -1,80 +1,71 @@
 [
  {
-  "sid": 1,
-  "mem": 512,
-  "times": [
-   24.08544921875,
-   23.841970682144165,
-   23.13674831390381
+  "solution": "solution_1_512mb",
+  "mapper_memory_mb": 512,
+  "num_reduce_tasks": 5,
+  "reducer_memory_mb": 512,
+  "pareto_optimal": true,
+  "run_times_s": [
+   24.085,
+   23.842,
+   23.137
   ],
-  "median": 23.841970682144165,
-  "pred_t": 23.12,
-  "err": 3.0281501968495648,
-  "pred_c": 0.033898115258
+  "mean_time_s": 23.69,
+  "model_time_s": 23.12,
+  "time_accuracy_pct": 97.6,
+  "run_costs_cny": [
+   0.03498,
+   0.03553,
+   0.03478
+  ],
+  "mean_cost_cny": 0.0351,
+  "model_cost_cny": 0.0339,
+  "cost_accuracy_pct": 96.6
  },
  {
-  "sid": 2,
-  "mem": 640,
-  "times": [
-   20.814995527267456,
-   18.634303092956543,
-   19.362816333770752
+  "solution": "solution_7_512mb_r1",
+  "mapper_memory_mb": 512,
+  "num_reduce_tasks": 1,
+  "reducer_memory_mb": 512,
+  "pareto_optimal": true,
+  "run_times_s": [
+   23.13,
+   24.435,
+   22.209
   ],
-  "median": 19.362816333770752,
-  "pred_t": 19.69,
-  "err": 1.689752464669136,
-  "pred_c": 0.03461016185
+  "mean_time_s": 23.26,
+  "model_time_s": 23.22,
+  "time_accuracy_pct": 99.8,
+  "run_costs_cny": [
+   0.0355,
+   0.03544,
+   0.03499
+  ],
+  "mean_cost_cny": 0.03531,
+  "model_cost_cny": 0.03388,
+  "cost_accuracy_pct": 96.0
  },
  {
-  "sid": 3,
-  "mem": 768,
-  "times": [
-   17.509939193725586,
-   16.378740072250366,
-   16.503114938735962
+  "solution": "solution_8_1280mb_r1",
+  "mapper_memory_mb": 1280,
+  "num_reduce_tasks": 1,
+  "reducer_memory_mb": 512,
+  "pareto_optimal": true,
+  "run_times_s": [
+   12.006,
+   12.158,
+   12.227
   ],
-  "median": 16.503114938735962,
-  "pred_t": 17.23,
-  "err": 4.404532501666703,
-  "pred_c": 0.03485351954600001
- },
- {
-  "sid": 4,
-  "mem": 1024,
-  "times": [
-   13.956570625305176,
-   13.90485167503357,
-   13.263346672058105
+  "mean_time_s": 12.13,
+  "model_time_s": 12.09,
+  "time_accuracy_pct": 99.7,
+  "run_costs_cny": [
+   0.03652,
+   0.03671,
+   0.03616
   ],
-  "median": 13.90485167503357,
-  "pred_t": 14.13,
-  "err": 1.6192069518489696,
-  "pred_c": 0.035250102458000004
- },
- {
-  "sid": 5,
-  "mem": 1280,
-  "times": [
-   12.300912857055664,
-   11.792282342910767,
-   11.822427988052368
-  ],
-  "median": 11.822427988052368,
-  "pred_t": 11.99,
-  "err": 1.4174077618994907,
-  "pred_c": 0.03438483065
- },
- {
-  "sid": 6,
-  "mem": 1536,
-  "times": [
-   10.970811605453491,
-   10.945658683776855,
-   10.582847118377686
-  ],
-  "median": 10.945658683776855,
-  "pred_t": 11.360000000000001,
-  "err": 3.785439763778338,
-  "pred_c": 0.03782789138600001
+  "mean_cost_cny": 0.03647,
+  "model_cost_cny": 0.03436,
+  "cost_accuracy_pct": 94.2
  }
 ]

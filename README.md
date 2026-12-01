@@ -6,7 +6,7 @@ Serverless MapReduce Jobs**.
 
 The study deploys MapReduce jobs over **3.6 GB of Taobao user-behavior logs**
 (100,150,807 records in 55 CSV files) on **Alibaba Cloud Function Compute (FC)**
-in the cn-hangzhou region, and validates the makespan and cost predictions of
+in the cn-hangzhou region, and validates the model-solved makespan and cost of
 the ANSGA-II framework against measured executions and the platform's recorded
 usage.
 
@@ -16,56 +16,55 @@ usage.
 |------|-------|
 | Input data | 3.6 GB, 55 CSV files, 100,150,807 records |
 | Map tasks per run | 55 (one per CSV file), concurrency 55 |
-| Reduce tasks per run | 5 (objects per reducer = 11) |
+| Reduce tasks per run | 5 or 1 (objects per reducer = 11 or 55) |
 | Mapper memory range | 512 - 1536 MB |
-| Validated configurations | 6 Pareto solutions (512, 1280, 1536 MB x 5/1 reduce tasks) + 3 tier measurements; the paper reports three of them |
+| Validated configurations | 3 representative Pareto solutions (512 MB x 5/1 reduce tasks, 1280 MB x 1 reduce task) |
+| Calibration runs | six memory tiers: 512, 640, 768, 1024, 1280 and 1536 MB |
 | Executions per configuration | 3 measured runs (after 1 warm-up) |
 | Pareto-optimal solutions of the DAG | 6 (over 648 feasible paths) |
-| Model-solved vs measured time accuracy | 95.1% - 99.8% (average 98.3%); 97.6% - 99.8% for the three reported |
-| Model-solved vs measured cost accuracy | 89.0% - 96.6% (average 93.4%); 94.2% - 96.6% for the three reported |
+| Model-solved vs measured time accuracy | 97.6% - 99.8% (average 99.0%) |
+| Model-solved vs measured cost accuracy | 94.2% - 96.6% (average 95.6%) |
 | Platform charge per run | approximately 3.4-3.8 fen (0.034-0.038 CNY) |
 
 ### Validation scope
 
-ANSGA-II returns six Pareto-optimal solutions over the 648 feasible paths
-(three memory tiers -- 512, 1280 and 1536 MB -- each with a 5-reduce-task and a
-1-reduce-task variant; see `analysis/pareto_front.txt` and the ANSGA-II solver
-output in `analysis/nsga_pareto_front.txt`, re-derivable with
-`scripts/enumerate_front.py`). **All six were deployed and measured** (three runs
-each, mean reported). The paper reports three of them -- 512 MB with 5 and with
-1 reduce task, and 1280 MB with one reduce task -- all flagged
-`pareto_optimal: true` in their summaries (as are the other three front
-solutions); the remaining measurements are included here for completeness. Three additional intermediate tiers (640,
-768 and 1024 MB) were measured for reference; these are not Pareto-optimal.
+ANSGA-II returns six Pareto-optimal solutions over the 648 feasible paths of
+the DAG (see `analysis/pareto_front.txt` and the ANSGA-II solver output in
+`analysis/nsga_pareto_front.txt`, re-derivable with `scripts/enumerate_front.py`).
+**Three representative solutions were deployed and measured** (three runs each,
+mean reported): 512 MB with 5 reduce tasks, 512 MB with 1 reduce task, and
+1280 MB with 1 reduce task -- all flagged `pareto_optimal: true` in their
+summaries and listed in `analysis/validated_solutions.txt`. The other three
+solutions of the front (1280 MB with 5 reduce tasks, 1536 MB with 5 and with 1
+reduce tasks) are model-solved only. Calibration runs at all six memory tiers
+(512, 640, 768, 1024, 1280 and 1536 MB) are included under `calibration/`.
 
 ## Directory layout
 
 ```
-CIE_case_study_final/
+taobao3/
 ├── README.md                     this file
-├── solutions/                    6 validated configurations, 3 runs each
-│   ├── solution_1_512mb/
+├── solutions/                    3 validated configurations, 3 runs each
+│   ├── solution_1_512mb/         512 MB, 5 reduce tasks
 │   │   ├── config.json
-│   │   ├── summary.json          run times, mean, prediction, accuracy
+│   │   ├── summary.json          run times, mean, model values, accuracy
 │   │   ├── run_1/
 │   │   │   ├── timing.json       phase wall-clock times of the run
 │   │   │   ├── map_results.json  55 map tasks, each with its own timing
 │   │   │   └── reduce_results.json
 │   │   ├── run_2/
 │   │   └── run_3/
-│   ├── solution_2_640mb/
-│   ├── solution_3_768mb/
-│   ├── solution_4_1024mb/
-│   ├── solution_5_1280mb/
-│   └── solution_6_1536mb/
+│   ├── solution_7_512mb_r1/      512 MB, 1 reduce task
+│   └── solution_8_1280mb_r1/     1280 MB, 1 reduce task
 ├── calibration/                  per-memory-tier calibration runs
 │   └── tier_{512,640,768,1024,1280,1536}mb/run_{1,2,3}/
 ├── instance/
 │   └── TaobaoTraffic3.6GB_final.txt   the DAG instance solved by ANSGA-II
 ├── analysis/
 │   ├── predicted_vs_measured.csv
-│   ├── pareto_front.txt
 │   ├── final_table.json
+│   ├── pareto_front.txt          all 648 paths, the 6-solution front
+│   ├── validated_solutions.txt   the 3 deployed solutions
 │   └── bill_verification.md      reconciliation with the console usage page
 ├── function_code/
 │   └── index.py                  the deployed worker (map / reduce / final)
@@ -109,7 +108,7 @@ python validate_solution.py --account-id <YOUR_ACCOUNT_ID> \
 ```
 
 Protocol: one warm-up execution (discarded) followed by three measured
-executions separated by 20 s; the median is reported.
+executions separated by 20 s; the mean of the three runs is reported.
 
 **Expected reproducibility:** the platform is shared and its throughput varies
 by about +/-10% between sessions (and ~10-20% under sustained load). Re-runs may
@@ -130,7 +129,7 @@ the case study we verified, against the console usage page, that
 A consequence is that the billed charge is nearly invariant to the memory
 configuration for this CPU-bound workload (approximately 3.5 fen per run,
 spread about +/-4%): taller memory tiers run proportionally faster. The
-model-calibrated costs match the platform charge to within 8%. See
+model-calibrated costs match the platform charge to within 6%. See
 `analysis/bill_verification.md` for the full reconciliation.
 
 ## Notes

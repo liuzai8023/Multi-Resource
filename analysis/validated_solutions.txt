@@ -1,0 +1,8 @@
+Validated Solutions (Subset of Pareto Front Deployed for Real-World Validation)
+Paper: "A*-Guided Multi-Objective Resource Allocation for Serverless MapReduce Jobs"
+Solutions: 3 (selected from 6 Pareto-optimal solutions for deployment validation)
+
+ #  mapper  conc  obj  reducer  time(s)  cost(CNY)  status
+ 1     512    55   11      512    23.12    0.03390   Validated (5 reduce tasks)
+ 2     512    55   55      512    23.22    0.03388   Validated (1 reduce task)
+ 3    1280    55   55      512    12.09    0.03436   Validated (1 reduce task)

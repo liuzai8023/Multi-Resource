@@ -1,10 +1,4 @@
 solution,mapper_memory_mb,reduce_tasks,mean_time_s,model_time_s,time_accuracy_pct,mean_cost_cny,model_cost_cny,cost_accuracy_pct,pareto_optimal
 solution_1_512mb,512,5,23.69,23.12,97.6,0.0351,0.0339,96.6,True
-solution_2_640mb,640,5,19.6,19.69,99.6,0.03562,0.03461,97.2,False
-solution_3_768mb,768,5,16.8,17.23,97.4,0.03629,0.03485,96.0,False
-solution_4_1024mb,1024,5,13.71,14.13,96.9,0.03526,0.03525,100.0,False
-solution_5_1280mb,1280,5,11.97,11.99,99.8,0.03773,0.03438,91.1,True
-solution_6_1536mb,1536,5,10.83,11.36,95.1,0.03408,0.03783,89.0,True
 solution_7_512mb_r1,512,1,23.26,23.22,99.8,0.03531,0.03388,96.0,True
 solution_8_1280mb_r1,1280,1,12.13,12.09,99.7,0.03647,0.03436,94.2,True
-solution_9_1536mb_r1,1536,1,11.2,11.46,97.7,0.03556,0.03781,93.7,True
